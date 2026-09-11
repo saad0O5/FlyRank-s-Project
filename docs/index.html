@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Refresh / Content Opportunity Scoring — A Search Intelligence Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAFAF7;
+    --ink: #1C2530;
+    --ink-soft: #4A5568;
+    --accent: #2A6F63;
+    --accent-warm: #C77B3A;
+    --rule: #D9D5C8;
+    --card-bg: #F1EFE7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Source Serif 4", Georgia, serif;
+    line-height: 1.65;
+    font-size: 18px;
+  }
+  .wrap {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 64px 24px 96px;
+  }
+  header.hero {
+    margin-bottom: 56px;
+  }
+  .kicker {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: 2.15rem;
+    font-weight: 700;
+    line-height: 1.25;
+    margin: 0 0 20px;
+  }
+  .abstract {
+    font-size: 1.05rem;
+    color: var(--ink-soft);
+    font-style: italic;
+    border-left: 3px solid var(--accent);
+    padding-left: 18px;
+    margin: 0;
+  }
+  section {
+    margin-top: 56px;
+    padding-top: 32px;
+    border-top: 1px solid var(--rule);
+  }
+  section:first-of-type { border-top: none; padding-top: 0; }
+  h2 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin: 0 0 18px;
+  }
+  h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 28px 0 10px;
+  }
+  p { margin: 0 0 16px; }
+  ul, ol { margin: 0 0 16px; padding-left: 22px; }
+  li { margin-bottom: 8px; }
+  .callout {
+    background: var(--card-bg);
+    border-radius: 4px;
+    padding: 18px 20px;
+    font-size: 0.96rem;
+    margin: 20px 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.9rem;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--rule);
+  }
+  th {
+    font-weight: 600;
+    color: var(--ink-soft);
+    border-bottom: 2px solid var(--ink);
+  }
+  td.num, th.num { text-align: right; }
+  .lift {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  figure {
+    margin: 24px 0;
+  }
+  figure img {
+    width: 100%;
+    border-radius: 4px;
+    border: 1px solid var(--rule);
+    display: block;
+  }
+  figcaption {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    margin-top: 8px;
+  }
+  .queue-counts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .queue-count {
+    background: var(--card-bg);
+    border-radius: 4px;
+    padding: 14px 12px;
+    text-align: center;
+  }
+  .queue-count .n {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .queue-count .label {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    margin-top: 4px;
+  }
+  .limits li::marker { color: var(--accent-warm); }
+  footer {
+    margin-top: 64px;
+    padding-top: 28px;
+    border-top: 1px solid var(--rule);
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+  footer a { color: var(--accent); }
+  code {
+    font-family: "IBM Plex Mono", monospace;
+    background: var(--card-bg);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 0.88em;
+  }
+  @media (max-width: 480px) {
+    body { font-size: 16px; }
+    h1 { font-size: 1.7rem; }
+    .queue-counts { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="kicker">Search Intelligence — Applied Research</div>
+    <h1>Which pages should a content reviewer look at first?</h1>
+    <p class="abstract">
+      A client-grouped Random Forest ranks website content by 90-day-forward decline risk,
+      trained on five leakage-checked signals from FlyRank's real (anonymized) search warehouse.
+      On clients never seen in training, the model's top 50 ranked pages matched real future
+      decline 68% of the time, versus 34% for a transparent tier-adjusted baseline rule — a 2.0x
+      lift, reproduced across runs. The result is decision-support: it ranks review priority, it
+      does not predict Google's algorithm or guarantee a refresh will recover traffic.
+    </p>
+  </header>
+
+  <section>
+    <h2>Introduction</h2>
+    <p>
+      A content or SEO reviewer with limited weekly capacity needs to decide which pages, out of
+      a large inventory, to look at first. A missed declining page keeps losing visibility
+      unreviewed; a wasted review burns limited time on a page that wasn't actually a problem.
+      Because a reviewer only ever works through the top of a ranked list, the metric that
+      matches this decision is <strong>Precision@K</strong> — of the top K pages flagged, how
+      many are real — not overall accuracy across the whole inventory.
+    </p>
+  </section>
+
+  <section>
+    <h2>Data</h2>
+    <p>
+      <strong>Release:</strong> FlyRank's internship search warehouse (build v20260703).
+      <strong>Tables:</strong> daily content performance and client metadata.
+      <strong>Feature window:</strong> 90 days ending March 31, 2026.
+      <strong>Label window:</strong> the following 30 days, April 2026 — kept strictly after the
+      feature window, with no overlap. <strong>Rows:</strong> 115,617 content items with
+      sufficient traffic volume to trust.
+    </p>
+    <div class="callout">
+      <strong>Excluded, and why:</strong> a query-mix table was dropped after discovering it
+      covers a single fixed window that overlaps and postdates the label window — a leak that
+      wasn't visible from the schema alone, only from checking the window bounds directly.
+      Product-computed decision fields (health scores, priority flags) are excluded on principle
+      to avoid a circular result. No client names, domains, URLs, or raw queries appear anywhere
+      in this data or this paper — every identifier is a pseudonymized hash used only for
+      grouping.
+    </div>
+  </section>
+
+  <section>
+    <h2>Methodology</h2>
+    <h3>Label</h3>
+    <p>
+      A page is labeled <em>declining</em> if its impressions in the 30-day label window fall
+      below 80% of its feature-window pace — a genuine future outcome, not a snapshot of current
+      state.
+    </p>
+    <h3>Baseline</h3>
+    <p>
+      A transparent rule: a page's click-through rate compared to the average for its own search
+      position tier, rather than a raw CTR floor — a raw floor was tried first and rejected after
+      it collapsed into one large tied block of zero-CTR pages with no real ordering.
+    </p>
+    <h3>Model</h3>
+    <p>
+      A Random Forest, chosen because earlier experiments with a single readable decision tree
+      showed the underlying signals — position, volume, click behavior, activity — interact in
+      non-linear ways that a hand-written rule or a shallow tree can't fully capture, while an
+      ensemble stays interpretable through feature importances.
+    </p>
+    <h3>Validation</h3>
+    <p>
+      A <strong>client-grouped split</strong>: pages belonging to one client never appear in both
+      training and test. Decline rate was found to vary from 0% to over 90% across individual
+      clients — a random split risks the model memorizing client-level quirks instead of a
+      pattern that generalizes.
+    </p>
+    <h3>Leakage checks</h3>
+    <p>
+      A deliberate test — adding the label-derived future value directly as a feature — pushed
+      accuracy to a near-perfect score, confirming the leakage check itself works, before that
+      column was removed. The final feature set contains only signals knowable strictly before
+      the label window begins.
+    </p>
+  </section>
+
+  <section>
+    <h2>Results</h2>
+    <table>
+      <thead>
+        <tr><th>Method</th><th class="num">Precision@50</th><th class="num">AUC</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Baseline (tier-adjusted CTR rule)</td><td class="num">0.340</td><td class="num">—</td></tr>
+        <tr><td>Random Forest</td><td class="num lift">0.680</td><td class="num">0.720</td></tr>
+      </tbody>
+    </table>
+    <figure>
+      <img src="precision_comparison.png" alt="Bar chart comparing Precision at 50 between the baseline rule and the Random Forest model">
+      <figcaption>Precision@50 on a client-grouped holdout — clients unseen during training.</figcaption>
+    </figure>
+    <p>
+      A <span class="lift">2.0x lift</span> over the baseline. This number was re-checked for
+      reproducibility after an early run showed unstable results between identical executions —
+      traced to a non-deterministic data-loading order, and fixed. A naive, ungrouped random
+      split was also tested for comparison and produced a similar result in this snapshot,
+      smaller inflation than expected — reported here rather than left out.
+    </p>
+    <figure>
+      <img src="feature_importances.png" alt="Horizontal bar chart of feature importances from the Random Forest model">
+      <figcaption>What the model leans on most: search position and impression volume, together carrying the majority of the signal.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Limitations</h2>
+    <ul class="limits">
+      <li><strong>One snapshot in time.</strong> The lift is not yet validated on a different month or after a real seasonal shift.</li>
+      <li><strong>Per-client calibration varies.</strong> Some clients are systematically over- or under-predicted; this queue is not equally reliable for every client without a calibration step.</li>
+      <li><strong>Decision-support, not causal.</strong> A "review" flag means "worth a reviewer's time," not a guarantee of decline, and not a claim that refreshing a page will cause it to recover — no controlled experiment was run.</li>
+      <li><strong>Not a claim about Google's algorithm.</strong> This describes observed associations in FlyRank's own tracked performance data, nothing more.</li>
+      <li>The decline threshold used here is one reasonable definition among several possible; a different magnitude or window could shift results.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Ranked recommendations</h2>
+    <p>The model's scores were turned into an action queue sized to a realistic review capacity, not an arbitrary score cutoff:</p>
+    <div class="queue-counts">
+      <div class="queue-count"><div class="n">200</div><div class="label">review</div></div>
+      <div class="queue-count"><div class="n">800</div><div class="label">watch</div></div>
+      <div class="queue-count"><div class="n">298</div><div class="label">monitor only</div></div>
+      <div class="queue-count"><div class="n">114,319</div><div class="label">no action</div></div>
+    </div>
+    <p>
+      Pages with very little history are routed to <em>monitor only</em> rather than flagged as
+      declining — an earlier check found young, low-activity pages actually trend toward growth,
+      not decline, so treating them as risks would have been a mistake baked into the rule.
+      Before acting on any flagged page, a reviewer should still confirm it isn't simply new, and
+      that a zero-click-rate flag isn't an artifact of a search result feature that suppresses
+      clicks without indicating a real problem.
+    </p>
+  </section>
+
+  <section>
+    <h2>Reproducibility</h2>
+    <p>
+      The full pipeline — every weekly notebook from initial framing through the final model and
+      action queue — is available in the linked repository below, runnable end to end from a
+      free Google Colab session against the same public, gated dataset used here.
+    </p>
+  </section>
+
+  <footer>
+    <p>Built on the FlyRank ML Internship dataset. Data provided by <a href="https://flyrank.ai" target="_blank" rel="noopener">FlyRank</a>.</p>
+    <p>Full notebooks and code: <a href="https://github.com/saad0O5/FlyRank-Internship-Work" target="_blank" rel="noopener">github.com/saad0O5/FlyRank-Internship-Work</a></p>
+  </footer>
+
+</div>
+</body>
+</html>
